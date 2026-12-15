@@ -44,13 +44,19 @@ export function postCardHtml(p, o) {
 }
 
 // 날짜별 벽
+// o.addCard: 'all' 이면 날짜마다, 'today' 면 오늘 줄에만 "+" 칸을 붙여 바로 기록을 올리게 합니다.
+export function addCardHtml(d) {
+  return `<button type="button" class="addpost" data-act="add-post" data-date="${esc(d)}" aria-label="${esc(fmtDay(d))}에 기록 올리기"><span class="plus" aria-hidden="true">+</span><span class="small">기록 올리기</span></button>`;
+}
 export function wallHtml(posts, o) {
-  if (!posts.length) return '';
+  if (!posts.length && !o.addCard) return '';
   const byDay = {};
   posts.forEach((p) => { (byDay[p.date] = byDay[p.date] || []).push(p); });
+  const today = ymd();
+  if (o.addCard && !byDay[today]) byDay[today] = [];
   return Object.keys(byDay).sort().reverse().map((d) => `
     <div class="dayhead"><span class="h">${fmtDay(d)}</span></div>
-    <div class="wall">${byDay[d].sort((a, b) => b.createdAt - a.createdAt).map((p) => postCardHtml(p, o)).join('')}</div>`).join('');
+    <div class="wall">${byDay[d].sort((a, b) => b.createdAt - a.createdAt).map((p) => postCardHtml(p, o)).join('')}${o.addCard === 'all' || (o.addCard === 'today' && d === today) ? addCardHtml(d) : ''}</div>`).join('');
 }
 
 // 벽의 단추들 연결
@@ -64,6 +70,8 @@ export function bindWall(root, getPosts, o) {
       openViewer(media, Number(b.dataset.i), { download: o.allowDownload });
     } else if (act === 'del-post' && p) {
       if (await confirmBox('이 기록을 지울까요? 사진·영상도 함께 지워집니다.', '지우기')) { await deletePost(p); toast('지웠어요'); }
+    } else if (act === 'add-post') {
+      o.onAdd ? o.onAdd(b.dataset.date) : null;
     } else if (act === 'edit-post' && p) {
       o.onEdit ? o.onEdit(p) : null;
     } else if (act === 'del-cmt') {
@@ -127,7 +135,7 @@ export function openPostForm(opt) {
   const tags = new Set(post?.tags || []);
   const html = `<h2 class="h">${post ? '기록 고치기' : '기록 올리기'}</h2>
   <form class="stack" id="pf">
-    ${asTeacher ? `<label class="fld"><span>날짜</span><input type="date" name="date" value="${esc(post?.date || ymd())}" required></label>` : ''}
+    ${asTeacher ? `<label class="fld"><span>날짜</span><input type="date" name="date" value="${esc(post?.date || opt.date || ymd())}" required></label>` : ''}
     <label class="fld"><span>글</span><textarea name="text" rows="3" maxlength="2000" placeholder="오늘 있었던 일을 적어요">${esc(post?.text || '')}</textarea></label>
     <label class="fld"><span>링크 (있으면)</span><input name="link" type="url" placeholder="https://" value="${esc(post?.link || '')}"></label>
     ${post ? '' : `<label class="fld"><span>사진·영상</span><input name="files" type="file" accept="image/*,video/*" multiple></label>

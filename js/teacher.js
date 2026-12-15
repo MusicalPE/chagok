@@ -146,6 +146,7 @@ const VIEWS = {
       await recomputeBoard({ ...board(), pub }, ctx.settings); toast(pub ? '학부모에게 공개했어요' : '학부모에게 숨겼어요');
     };
     bindWall($('#wall', el), posts, { isTeacher: true, uid: ctx.user.uid, myName, allowDownload: true,
+      onAdd: (date) => openPostForm({ board: board(), date, asTeacher: true, myName, settings: ctx.settings, afterTeacherEdit: () => recomputeBoard(board(), ctx.settings) }),
       onEdit: (p) => openPostForm({ board: board(), post: p, asTeacher: true, myName, settings: ctx.settings, afterTeacherEdit: () => recomputeBoard(board(), ctx.settings) }) });
     let sig = '';
     return {
@@ -161,7 +162,7 @@ const VIEWS = {
         const nsig = JSON.stringify([ps.map((p) => [p.id, p.text, p.link, p.hidden, p.tags, p.date, (p.media || []).length]), cms.map((c) => c.id)]);
         if (nsig === sig) return; sig = nsig;
         keepInputs($('#wall', el), () => {
-          $('#wall', el).innerHTML = ps.length ? wallHtml(ps, { isTeacher: true, uid: ctx.user.uid, comments: cms, canComment: true, allowDownload: true })
+          $('#wall', el).innerHTML = ps.length ? wallHtml(ps, { isTeacher: true, uid: ctx.user.uid, comments: cms, canComment: true, allowDownload: true, addCard: 'all' })
             : emptyHtml('img/empty-board.png', '아직 기록이 없어요', '오늘 수업 사진이나 영상을 올리면\n날짜별로 차곡차곡 쌓여요.', '<button class="btn primary" onclick="document.getElementById(\'bPost\').click()">첫 기록 올리기</button>');
         });
       }

@@ -87,14 +87,14 @@ function boardScreen() {
     if (nsig === sig) return; sig = nsig;
     const wall = $('#wall'); const saved = {}; $$('input[id]', wall).forEach((i) => { if (i.value) saved[i.id] = i.value; });
     const fid = document.activeElement?.id;
-    wall.innerHTML = posts.length ? wallHtml(posts, { uid: ctx.user.uid, comments: cms, canComment: ['comment', 'post'].includes(perm()), canPost: perm() === 'post', showVideo: true })
+    wall.innerHTML = posts.length ? wallHtml(posts, { uid: ctx.user.uid, comments: cms, canComment: ['comment', 'post'].includes(perm()), canPost: perm() === 'post', showVideo: true, addCard: perm() === 'post' ? 'today' : '' })
       : emptyHtml('img/empty-board.png', '아직 기록이 없어요', '선생님이 올린 기록이 여기에 보여요.');
     for (const k in saved) { const i = wall.querySelector('#' + CSS.escape(k)); if (i) i.value = saved[k]; }
     if (fid) wall.querySelector('#' + CSS.escape(fid))?.focus();
   };
   const myName = () => `${ctx.member.no}번 ${ctx.member.name}`;
   $('#myPost').onclick = () => openPostForm({ board, asTeacher: false, myName, settings: ctx.settings });
-  bindWall($('#wall'), () => posts, { uid: ctx.user.uid, myName, canPost: true, onEdit: (p) => openPostForm({ board, post: p, asTeacher: false, myName, settings: ctx.settings }) });
+  bindWall($('#wall'), () => posts, { uid: ctx.user.uid, myName, canPost: true, onAdd: () => openPostForm({ board, asTeacher: false, myName, settings: ctx.settings }), onEdit: (p) => openPostForm({ board, post: p, asTeacher: false, myName, settings: ctx.settings }) });
   const err = () => closedScreen('QR이 닫혔어요');
   keep(DB.watchDoc('boards/' + tid, (b) => { board = b; if (!b) return closedScreen('보드를 찾을 수 없어요'); render(); }, err));
   keep(DB.watch('posts', { where: [['boardId', '==', tid]] }, (r) => { posts = r; render(); }, err));
