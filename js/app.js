@@ -54,8 +54,9 @@ function landing(note = '') {
     <button class="link-btn" id="gBtn">선생님 로그인</button>
     <p class="muted small">체험판은 이 기기 안에서만 움직이는 연습용 화면이에요.<br>올린 내용은 이 브라우저에만 남고 다른 사람에게는 보이지 않아요.</p>` : `
     <button class="btn primary big" id="gBtn">구글 계정으로 시작하기</button>
-    <p class="muted small">선생님과 학부모님은 구글 계정으로 들어와요.<br>학생은 선생님이 보여 주는 QR을 찍어서 들어와요.</p>`}
-    <p class="credit">차곡! 0.10.1 베타 · 만든 사람 음악적체육인</p>
+    <p class="muted small">선생님과 학부모님은 구글 계정으로 들어와요.<br>학생은 선생님이 보여 주는 QR을 찍어서 들어와요.</p>
+    ${!S.mock && !localStorage.getItem('chagok-parent-room') ? `<a class="link-btn" id="demoBtn" href="${baseUrl()}?mock=1&as=teacher">처음 오셨나요? 체험판 둘러보기</a>` : ''}`}
+    <p class="credit">차곡! 0.10.2 베타 · 만든 사람 음악적체육인</p>
     ${S.mock ? `<p class="mockbar">시험 모드 · <a href="?mock=1&as=teacher">선생님</a> · <a href="?mock=1&r=demo-room&b=b-bean&k=demo-key">학생</a> · <a href="?mock=1&as=parent1&r=demo-room">학부모</a> · <a href="#" id="mockReset">시험 자료 처음으로</a></p>` : ''}
   </main>`;
   const mr = $('#mockReset'); if (mr) mr.onclick = (e) => { e.preventDefault(); S.resetDemo(); try { localStorage.removeItem('chagok-teacher-room'); } catch (x) { /**/ } toast('시험 자료를 처음 상태로 돌렸어요'); };
