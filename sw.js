@@ -1,5 +1,5 @@
 // 차곡! 설치용 서비스 워커 — 앱 화면 파일만 저장해 두고, 기록은 늘 인터넷에서 새로 받아요.
-const CACHE = 'chagok-0.9.0';
+const CACHE = 'chagok-0.9.1';
 const SHELL = ['./', 'index.html', 'config.js', 'css/style.css', 'js/app.js', 'js/util.js', 'js/components.js', 'js/teacher.js', 'js/parent.js', 'js/student.js', 'js/store-firebase.js',
   'img/logo-wide.png', 'img/logo-vertical.png', 'img/icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });

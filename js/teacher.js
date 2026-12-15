@@ -239,11 +239,12 @@ const VIEWS = {
       const groups = {};
       T.posts.filter((p) => !month || monthKey(p.date) === month).forEach((p) => { const k = p.date + '|' + p.boardId; (groups[k] = groups[k] || []).push(p); });
       const keys = Object.keys(groups).sort().reverse();
+      $('#tl', el).classList.toggle('empty', !keys.length);
       $('#tl', el).innerHTML = keys.length ? keys.map((k) => {
         const [d, bid] = k.split('|'); const ps = groups[k]; const b = T.boards.find((x) => x.id === bid);
         const ms = ps.flatMap((p) => p.media || []);
         const ims = ms.filter((m) => m.type === 'image').length;
-        return `<div class="tlrow"><div class="tldate"><b class="h">${fmtShort(d)}</b><span class="muted small">${fmtDay(d).split(' ').pop()}</span></div><span class="tldot"></span>
+        return `<div class="tlrow"><div class="tldate"><b class="h">${fmtShort(d)}</b><span class="muted small">${fmtDay(d).split(' ').pop()}</span></div>
           <a class="card tlcard" href="#/board/${encodeURIComponent(bid)}"><div class="row wrap"><span class="chip sm">${esc(b?.subject || '수업')}</span><span class="h">${esc(b?.title || '지워진 보드')}</span></div>
           <div class="thumbs">${ms.filter((m) => m.thumb).slice(0, 5).map((m) => `<img src="${esc(m.thumb)}" alt="" loading="lazy">`).join('')}${ms.length > 5 ? `<span class="more">+${ms.length - 5}</span>` : ''}</div>
           <span class="muted small">사진 ${ims} · 영상 ${ms.length - ims} · 글 ${ps.filter((p) => p.text).length}</span></a></div>`;

@@ -47,7 +47,7 @@ function landing(note = '') {
     ${note ? `<p class="note">${esc(note)}</p>` : ''}
     <button class="btn primary big" id="gBtn">구글 계정으로 시작하기</button>
     <p class="muted small">선생님과 학부모님은 구글 계정으로 들어와요.<br>학생은 선생님이 보여 주는 QR을 찍어서 들어와요.</p>
-    <p class="credit">차곡! 0.9.0 베타 · 만든 사람 음악적체육인</p>
+    <p class="credit">차곡! 0.9.1 베타 · 만든 사람 음악적체육인</p>
     ${S.mock ? `<p class="mockbar">시험 모드 · <a href="?mock=1&as=teacher">선생님</a> · <a href="?mock=1&as=parent1">학부모1</a> · <a href="?mock=1&as=parent2">학부모2</a></p>` : ''}
   </main>`;
   $('#gBtn').onclick = async () => {
