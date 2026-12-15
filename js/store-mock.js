@@ -69,11 +69,21 @@ const USERS = {
 const authCbs = new Set();
 function curUser() { try { return JSON.parse(sessionStorage.getItem('chagok-mock-user') || 'null'); } catch (e) { return null; } }
 function setUser(u) { sessionStorage.setItem('chagok-mock-user', JSON.stringify(u)); authCbs.forEach((cb) => cb(u)); }
-const asParam = new URLSearchParams(location.search).get('as');
+const qs = new URLSearchParams(location.search);
+const asParam = qs.get('as');
+const studentUrl = !!(qs.get('r') && (qs.get('b') || qs.get('s')) && qs.get('k'));
+// 시험 모드 줄의 선생님 · 학생 · 학부모 링크를 누르면 그 역할로 바로 바뀌게 합니다.
+function wantedUser() {
+  const u = curUser();
+  if (studentUrl) return u && u.anon ? u : null;
+  if (asParam && USERS[asParam]) { const w = USERS[asParam](); if (!u || u.uid !== w.uid) { sessionStorage.setItem('chagok-mock-user', JSON.stringify(w)); return w; } }
+  if (u && u.anon) return null;
+  return u;
+}
 
 export const S = {
   mock: true,
-  onAuth(cb) { authCbs.add(cb); setTimeout(() => cb(curUser()), 0); return () => authCbs.delete(cb); },
+  onAuth(cb) { authCbs.add(cb); setTimeout(() => { const u = wantedUser(); if (!u) sessionStorage.removeItem('chagok-mock-user'); cb(u); }, 0); return () => authCbs.delete(cb); },
   async google() { const k = asParam && USERS[asParam] ? asParam : 'teacher'; setUser(USERS[k]()); },
   async anon() { let u = curUser(); if (!u || !u.anon) { u = { uid: 'anon-' + Math.random().toString(36).slice(2, 8), email: '', name: '', anon: true }; } setUser(u); },
   async signOut() { sessionStorage.removeItem('chagok-mock-user'); authCbs.forEach((cb) => cb(null)); },

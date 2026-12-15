@@ -61,6 +61,9 @@ export function mockSeed() {
   cm('c3', 'p3', 'b-jump', 1, 0, '모두 정말 잘했어요. 내일도 함께 세어 봐요!', true);
   cm('c4', 'p1', 'b-jump', 20, 9, '처음엔 줄에 자꾸 걸렸는데 재밌었어요');
 
+  // 학생 입장 열쇠: 시험 모드 줄의 "학생"을 누르면 강낭콩 보드(올리기 권한)로 들어갑니다.
+  put(R + 'keys/b-bean', { key: 'demo-key', expiresAt: D(new Date(now.getTime() + 3650 * 864e5)), type: 'board' });
+
   // 오늘의 수다
   put(R + 'sudas/s-today', { question: '오늘 줄넘기 수업에서 가장 기억에 남는 순간은?', date: ymdOf(day(0)), boardId: 'b-jump', open: true, showNames: true, createdAt: D(day(0, 9)) });
   const ans = [[3, '50번 넘었을 때 다 같이 소리 지른 순간이요'], [7, '서진이가 2단 뛰기 3번 성공한 거요'], [12, '처음으로 쉬지 않고 30번 넘었어요'],

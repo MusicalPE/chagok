@@ -160,7 +160,7 @@ const PVIEWS = {
     return albumView(el, () => uniq(P.mdA, P.mdC).filter((m) => P.boards.some((b) => b.id === m.boardId)), { boardsList: () => P.boards, download: ctx.settings.scope.download, showVideo: ctx.settings.scope.video });
   },
   chat(el) {
-    let tab = 'chat';
+    let tab = 'chat'; let readMark = '';
     return {
       update() {
         const st = ctx.settings; const open = inHours(new Date(), st); const h = hoursOf(st); const now = new Date();
@@ -176,7 +176,8 @@ const PVIEWS = {
         $$('[data-tab]', el).forEach((b) => b.onclick = () => { tab = b.dataset.tab; this.update(); });
         $$('[data-cancel]', el).forEach((b) => b.onclick = async () => { if (await confirmBox('예약한 글을 취소할까요?', '취소하기')) DB.del(`threads/${ctx.user.uid}/msgs/${b.dataset.cancel}`); });
         const lastT = P.msgs.filter((m) => m.from === 'teacher' && m.deliverAt <= now).sort((a, b) => b.deliverAt - a.deliverAt)[0];
-        if (lastT) DB.set('threads/' + ctx.user.uid, { lastReadP: new Date() }, true).catch(() => {});
+        // 새로 받은 선생님 글이 있을 때만 읽음 표시를 남겨요 (화면이 다시 그려질 때마다 쓰지 않게)
+        if (lastT && lastT.id !== readMark) { readMark = lastT.id; DB.set('threads/' + ctx.user.uid, { lastReadP: new Date() }, true).catch(() => {}); }
         bindCompose(el, tab, st, async (payload) => {
           const p = ctx.parent;
           await DB.add(`threads/${ctx.user.uid}/msgs`, { ...payload, from: 'parent', authorUid: ctx.user.uid, createdAt: new Date() });
