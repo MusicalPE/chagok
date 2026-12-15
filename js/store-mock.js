@@ -1,9 +1,14 @@
 // 차곡! 저장소 — 시험용 가짜 저장소 (주소 뒤에 ?mock=1 을 붙이면 사용)
 // 이 브라우저 안에만 저장되고 서버로는 아무것도 보내지 않습니다.
+import { mockSeed } from './mock-seed.js';
 const KEY = 'chagok-mock-db';
 const CFG = window.CHAGOK_CONFIG;
 let data = {};
-try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { data = {}; }
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { stored = null; }
+// 처음 들어오면 지어낸 반(햇살초등학교 5학년 2반) 자료를 채워 둡니다.
+try { data = stored ? JSON.parse(stored) : mockSeed(); } catch (e) { data = mockSeed(); }
+if (!stored) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } }
 const files = {};
 
 const enc = (v) => {
@@ -103,6 +108,7 @@ export const S = {
     return { url, path };
   },
   async removeFile(path) { delete files[path]; },
-  reset() { data = {}; save(); }
+  reset() { data = {}; save(); },
+  resetDemo() { data = mockSeed(); save(); }
 };
 window.__mockStore = S;
