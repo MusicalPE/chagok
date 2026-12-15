@@ -260,13 +260,14 @@ const VIEWS = {
   notice(el, id) {
     let acks = []; let ackFor = '';
     el.innerHTML = `<div class="split"><aside class="side stack"><div class="row between"><h1 class="h">알림장</h1><a class="btn sm primary" href="#/notice">새 알림장</a></div><div class="stack" id="nList"></div></aside>
-      <div class="main"><form class="card stack" id="nForm">
-        <div class="row between wrap"><h2 class="h" id="nTitle">새 알림장</h2><label class="fld inline"><span>날짜</span><input type="date" name="date" id="nDate" required></label></div>
+      <div class="main"><div class="card stack" id="nRead" hidden></div><form class="card stack" id="nForm">
+        <h2 class="h" id="nTitle">새 알림장</h2>
+        <label class="fld"><span>날짜</span><input type="date" name="date" id="nDate" required></label>
         <label class="fld"><span>한 줄에 하나씩 적어요</span><textarea name="items" id="nItems" rows="7" placeholder="내일 체육복 입고 오기&#10;겨울방학 계획서 금요일까지 내기"></textarea></label>
         <label class="check"><input type="checkbox" name="ack" id="nAck" checked> 학부모 "확인했어요" 받기</label>
         <div class="row wrap"><span class="lbl">올리는 때</span><div class="chips" id="nWhen">${chip(true, '지금', 'data-w="now"')}${chip(false, '오늘 15:00', 'data-w="t15"')}${chip(false, '내일 08:30', 'data-w="tm"')}${chip(false, '직접 고르기', 'data-w="custom"')}</div>
         <input type="datetime-local" id="nAt" hidden></div>
-        <div class="row end"><button type="button" class="btn ghost-d" id="nDel" hidden>지우기</button><button class="btn primary" id="nGo">올리기</button></div></form>
+        <div class="row end"><button type="button" class="btn" id="nCancel" hidden>취소</button><button class="btn primary" id="nGo">올리기</button></div></form>
         <div id="nAcks"></div></div></div>`;
     let when = 'now';
     const form = $('#nForm', el);
@@ -279,7 +280,33 @@ const VIEWS = {
       return d;
     };
     let loaded = '';
+    let editing = false;
     const cur = () => T.notices.find((n) => n.id === id);
+    // 이미 올린 알림장은 읽기 화면으로 보여 주고, "고치기"를 눌렀을 때만 날짜와 내용을 고칠 수 있게 합니다.
+    const fillForm = (n) => {
+      $('#nTitle', el).textContent = n ? `${fmtDay(n.date)} 알림장 고치기` : '새 알림장';
+      form.date.value = n ? n.date : ymd(new Date(Date.now() + (new Date().getHours() >= 12 ? 86400000 : 0)));
+      form.items.value = n ? (n.items || []).join('\n') : '';
+      form.ack.checked = n ? !!n.needAck : true;
+      $('#nGo', el).textContent = n ? '저장' : '올리기';
+      $('#nCancel', el).hidden = !n;
+      when = n ? 'keep' : 'now';
+      $$('#nWhen .chip', el).forEach((x) => x.classList.toggle('on', !n && x.dataset.w === 'now'));
+      $('#nAt', el).hidden = true;
+    };
+    const showMode = () => {
+      const n = cur(); const reading = !!n && !editing;
+      $('#nRead', el).hidden = !reading; form.hidden = reading;
+      if (!reading) return;
+      const now = new Date();
+      const st = n.publishAt > now ? `${fmtWhen(n.publishAt)}에 올라가요` : `${fmtWhen(n.publishAt)} 올림`;
+      $('#nRead', el).innerHTML = `<div class="row between wrap"><h2 class="h">${esc(fmtDay(n.date))} 알림장</h2><span class="muted small">${esc(st)}${n.needAck ? ' · 확인 받기' : ''}</span></div>
+        <ol class="nread">${(n.items || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+        <div class="row end"><button type="button" class="btn ghost-d" id="nDel">지우기</button><button type="button" class="btn primary" id="nEdit">고치기</button></div>`;
+      $('#nEdit', el).onclick = () => { editing = true; fillForm(cur()); showMode(); form.items.focus(); };
+      $('#nDel', el).onclick = async () => { const c = cur(); if (c && await confirmBox('이 알림장을 지울까요?', '지우기')) { await DB.del('notices/' + c.id); location.hash = '#/notice'; } };
+    };
+    $('#nCancel', el).onclick = () => { editing = false; showMode(); };
     form.onsubmit = async (e) => {
       e.preventDefault();
       const items = form.items.value.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -287,12 +314,11 @@ const VIEWS = {
       const data = { date: form.date.value, items, needAck: form.ack.checked, updatedAt: new Date() };
       const n = cur();
       if (!n || when !== 'keep') data.publishAt = n && when === 'now' && n.publishAt <= new Date() ? n.publishAt : pubAt();
-      if (n) { await DB.update('notices/' + n.id, data); toast('고쳤어요'); } else {
+      if (n) { await DB.update('notices/' + n.id, data); toast('고쳤어요'); editing = false; showMode(); } else {
         const nid = await DB.add('notices', { ...data, createdAt: new Date() });
         toast(data.publishAt > new Date() ? `${fmtWhen(data.publishAt)}에 올라가요` : '올렸어요'); location.hash = '#/notice/' + nid;
       }
     };
-    $('#nDel', el).onclick = async () => { const n = cur(); if (n && await confirmBox('이 알림장을 지울까요?', '지우기')) { await DB.del('notices/' + n.id); location.hash = '#/notice'; } };
     const up = () => {
       const list = [...T.notices].sort((a, b) => (b.publishAt - a.publishAt));
       const appr = T.parents.filter((p) => p.status === 'approved');
@@ -304,15 +330,10 @@ const VIEWS = {
       const n = cur();
       if (loaded !== (id || 'new')) {
         loaded = id || 'new';
-        $('#nTitle', el).textContent = n ? `${fmtDay(n.date)} 알림장` : '새 알림장';
-        form.date.value = n ? n.date : ymd(new Date(Date.now() + (new Date().getHours() >= 12 ? 86400000 : 0)));
-        form.items.value = n ? (n.items || []).join('\n') : '';
-        form.ack.checked = n ? !!n.needAck : true;
-        $('#nDel', el).hidden = !n; $('#nGo', el).textContent = n ? '고치기' : '올리기';
-        when = n ? 'keep' : 'now';
-        $$('#nWhen .chip', el).forEach((x) => x.classList.toggle('on', !n && x.dataset.w === 'now'));
+        editing = false; fillForm(n);
         if (n && ackFor !== n.id) { ackFor = n.id; viewUnsubs.forEach((f) => f()); viewUnsubs = []; vkeep(DB.watch('acks', { where: [['nid', '==', n.id]] }, (r) => { acks = r; up(); })); }
       }
+      if (!editing) showMode();
       const ab = $('#nAcks', el);
       if (n && n.needAck) {
         const ackedNos = new Set(acks.map((a) => a.childNo));

@@ -290,3 +290,6 @@ textarea{resize:vertical}
   .wall{columns:1}
 }
 @media print{.topbar,.btn{display:none}}
+
+/* 알림장 읽기 화면 */
+.nread{margin:0;padding-left:1.4em;display:grid;gap:6px;line-height:1.6}
