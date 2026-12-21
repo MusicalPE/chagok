@@ -62,7 +62,7 @@ function landing(note = '') {
     <p class="muted small">선생님과 학부모님은 구글 계정으로 들어와요.<br>학생은 선생님이 보여 주는 QR을 찍어서 들어와요.</p>
     ${!S.mock && !localStorage.getItem('chagok-parent-room') ? `<p class="land-links"><a class="link-btn" id="demoBtn" href="${baseUrl()}?mock=1&as=teacher">처음 오셨나요? 체험판 둘러보기</a>${CONN ? '' : `<a class="btn yellow setup-cta" id="setupLink" href="${baseUrl()}?setup=1"><span>다른 반 선생님이신가요?</span><b>우리 반 차곡! 만들기</b></a>`}</p>` : ''}`}
     ${CONN && !S.mock ? `<p class="muted small conn-line">연결된 반: ${esc(window.CHAGOK_CONFIG.firebase.projectId)} · <a href="#" id="disconnect">연결 끊기</a></p>` : ''}
-    <p class="credit">차곡! 1.0.1 · 만든 사람 음악적체육인</p>
+    <p class="credit">차곡! 1.1.0 · 만든 사람 음악적체육인</p>
     ${S.mock ? `<p class="mockbar">시험 모드 · <a href="?mock=1&as=teacher">선생님</a> · <a href="?mock=1&r=demo-room&b=b-bean&k=demo-key">학생</a> · <a href="?mock=1&as=parent1&r=demo-room">학부모</a> · <a href="#" id="mockReset">시험 자료 처음으로</a></p>` : ''}
   </main>`;
   const dc = $('#disconnect'); if (dc) dc.onclick = (e) => { e.preventDefault(); if (confirm('이 기기에서 이 반 연결을 끊을까요? 기록은 지워지지 않아요.')) disconnect(); };
@@ -93,6 +93,7 @@ if (!SETUP) S.onAuth(async (u) => {
     if (isStudentUrl) { try { await S.anon(); } catch (e) { landing('학생 입장에 실패했어요. 잠시 뒤 다시 QR을 찍어 주세요.'); } return; }
     landing(); return;
   }
+  lockNote = '';
   if (u.anon) {
     if (LOCKED) { await S.signOut(); return; }
     if (isStudentUrl) { ctx.roomId = studentLink.r; const m = await import('./student.js'); if (stale()) return; return m.startStudent(); }
@@ -110,7 +111,12 @@ if (!SETUP) S.onAuth(async (u) => {
   ctx.role = 'parent';
   ctx.roomId = localStorage.getItem('chagok-parent-room') || '';
   if (!ctx.roomId) {
-    landing(CONN ? `선생님이 보내 주신 안내 QR(주소)로 들어와 주세요. 이 반을 만든 선생님이라면, 파이어스토어 규칙에 지금 로그인한 이메일(${u.email || ''})이 들어 있는지, 게시를 눌렀는지 확인해 주세요.` : '선생님이 보내 주신 안내 QR(주소)로 들어와 주세요. 그래야 어느 반인지 알 수 있어요.');
+    if (!CONN) {
+      // 반 링크 없이 로그인한 사람: 처음 온 선생님일 수 있으니 로그아웃하고 길을 알려 줘요.
+      lockNote = '어느 반인지 알 수 없어서 로그인을 멈췄어요. 학부모님은 선생님이 보내 주신 안내 QR(주소)로 다시 들어와 주세요. 차곡!을 처음 쓰시는 선생님은 아래 노란 단추로 우리 반을 먼저 만들어 주세요.';
+      await S.signOut(); return;
+    }
+    landing(`선생님이 보내 주신 안내 QR(주소)로 들어와 주세요. 이 반을 만든 선생님이라면, 파이어스토어 규칙에 지금 로그인한 이메일(${u.email || ''})이 들어 있는지, 게시를 눌렀는지 확인해 주세요.`);
     $('#gBtn').textContent = '다른 계정으로 로그인'; $('#gBtn').onclick = async () => { await S.signOut(); };
     return;
   }
