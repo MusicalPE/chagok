@@ -3,10 +3,12 @@ import { $, esc, toast, DEFAULT_SETTINGS } from './util.js';
 
 const params = new URLSearchParams(location.search);
 const useMock = params.has('mock');
+const SETUP = params.has('setup');
+const CONN = (window.CHAGOK_CONFIG && window.CHAGOK_CONFIG.conn) || '';
 // 잠금: 실제 앱은 config.locked, 시험 모드는 ?lock=1 일 때만
 const LOCKED = useMock ? params.has('lock') : !!(window.CHAGOK_CONFIG && window.CHAGOK_CONFIG.locked);
 let lockNote = '';
-export let S = (await import(useMock ? './store-mock.js' : './store-firebase.js')).S;
+export let S = SETUP ? { mock: useMock, onAuth() {} } : (await import(useMock ? './store-mock.js' : './store-firebase.js')).S;
 export const ctx = { user: null, role: null, roomId: '', room: null, settings: structuredClone(DEFAULT_SETTINGS), parent: null, member: null, unsubs: [] };
 
 // 방 안의 기록은 모두 rooms/{방}/... 아래에 저장됩니다.
@@ -40,6 +42,9 @@ if (params.get('r') && !isStudentUrl) localStorage.setItem('chagok-parent-room',
 
 export function baseUrl() { return location.origin + location.pathname; }
 export const mockQ = () => (S.mock ? '&mock=1' : '');
+// 다른 선생님 파이어베이스에 연결된 반이면, 만드는 링크(QR)마다 연결 정보를 붙여요.
+export const connQ = () => (CONN && !S.mock ? '&c=' + CONN : '');
+function disconnect() { try { localStorage.removeItem('chagok-conn'); localStorage.removeItem('chagok-parent-room'); localStorage.removeItem('chagok-teacher-room'); } catch (e) { /**/ } location.href = baseUrl(); }
 
 function landing(note = '') {
   cleanup();
@@ -55,13 +60,22 @@ function landing(note = '') {
     <p class="muted small">체험판은 이 기기 안에서만 움직이는 연습용 화면이에요.<br>올린 내용은 이 브라우저에만 남고 다른 사람에게는 보이지 않아요.</p>` : `
     <button class="btn primary big" id="gBtn">구글 계정으로 시작하기</button>
     <p class="muted small">선생님과 학부모님은 구글 계정으로 들어와요.<br>학생은 선생님이 보여 주는 QR을 찍어서 들어와요.</p>
-    ${!S.mock && !localStorage.getItem('chagok-parent-room') ? `<a class="link-btn" id="demoBtn" href="${baseUrl()}?mock=1&as=teacher">처음 오셨나요? 체험판 둘러보기</a>` : ''}`}
-    <p class="credit">차곡! 0.10.2 베타 · 만든 사람 음악적체육인</p>
+    ${!S.mock && !localStorage.getItem('chagok-parent-room') ? `<p class="land-links"><a class="link-btn" id="demoBtn" href="${baseUrl()}?mock=1&as=teacher">처음 오셨나요? 체험판 둘러보기</a>${CONN ? '' : `<a class="link-btn" id="setupLink" href="${baseUrl()}?setup=1">선생님이신가요? 우리 반 차곡! 만들기</a>`}</p>` : ''}`}
+    ${CONN && !S.mock ? `<p class="muted small conn-line">연결된 반: ${esc(window.CHAGOK_CONFIG.firebase.projectId)} · <a href="#" id="disconnect">연결 끊기</a></p>` : ''}
+    <p class="credit">차곡! 0.11.0 베타 · 만든 사람 음악적체육인</p>
     ${S.mock ? `<p class="mockbar">시험 모드 · <a href="?mock=1&as=teacher">선생님</a> · <a href="?mock=1&r=demo-room&b=b-bean&k=demo-key">학생</a> · <a href="?mock=1&as=parent1&r=demo-room">학부모</a> · <a href="#" id="mockReset">시험 자료 처음으로</a></p>` : ''}
   </main>`;
+  const dc = $('#disconnect'); if (dc) dc.onclick = (e) => { e.preventDefault(); if (confirm('이 기기에서 이 반 연결을 끊을까요? 기록은 지워지지 않아요.')) disconnect(); };
   const mr = $('#mockReset'); if (mr) mr.onclick = (e) => { e.preventDefault(); S.resetDemo(); try { localStorage.removeItem('chagok-teacher-room'); } catch (x) { /**/ } toast('시험 자료를 처음 상태로 돌렸어요'); };
   $('#gBtn').onclick = async () => {
-    try { await S.google(); } catch (e) { console.error(e); toast('로그인하지 못했어요. 다시 해 주세요.'); }
+    try { await S.google(); } catch (e) {
+      console.error(e);
+      const code = (e && e.code) || '';
+      if (code.includes('unauthorized-domain')) landing(`파이어베이스 Authentication → 설정 → 승인된 도메인에 ${location.host} 를 추가해 주세요.`);
+      else if (code.includes('operation-not-allowed') || code.includes('configuration-not-found')) landing('파이어베이스 Authentication → 로그인 방법에서 Google을 켜 주세요.');
+      else if (code.includes('api-key') || code.includes('invalid-api-key')) landing('연결 정보가 맞지 않아요. 설치 도우미에서 firebaseConfig를 다시 붙여 넣어 주세요.');
+      else if (!code.includes('popup-closed') && !code.includes('cancelled-popup')) toast('로그인하지 못했어요. 다시 해 주세요.');
+    }
   };
 }
 
@@ -71,7 +85,7 @@ async function isTeacher(u) {
 }
 
 let authSeq = 0;
-S.onAuth(async (u) => {
+if (!SETUP) S.onAuth(async (u) => {
   const my = ++authSeq; const stale = () => my !== authSeq;
   ctx.user = u; cleanup();
   if (!u) {
@@ -96,7 +110,7 @@ S.onAuth(async (u) => {
   ctx.role = 'parent';
   ctx.roomId = localStorage.getItem('chagok-parent-room') || '';
   if (!ctx.roomId) {
-    landing('선생님이 보내 주신 안내 QR(주소)로 들어와 주세요. 그래야 어느 반인지 알 수 있어요.');
+    landing(CONN ? `선생님이 보내 주신 안내 QR(주소)로 들어와 주세요. 이 반을 만든 선생님이라면, 파이어스토어 규칙에 지금 로그인한 이메일(${u.email || ''})이 들어 있는지, 게시를 눌렀는지 확인해 주세요.` : '선생님이 보내 주신 안내 QR(주소)로 들어와 주세요. 그래야 어느 반인지 알 수 있어요.');
     $('#gBtn').textContent = '다른 계정으로 로그인'; $('#gBtn').onclick = async () => { await S.signOut(); };
     return;
   }
@@ -104,6 +118,8 @@ S.onAuth(async (u) => {
 });
 
 export async function logout() { cleanup(); await S.signOut(); location.hash = ''; }
+
+if (SETUP) import('./setup.js').then((m) => m.startSetup());
 
 if ('serviceWorker' in navigator && !S.mock) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

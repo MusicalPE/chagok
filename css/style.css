@@ -298,3 +298,24 @@ textarea{resize:vertical}
 .addpost{break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:150px;margin-bottom:14px;border:2px dashed var(--ink);border-radius:var(--r);background:rgba(255,255,255,.72);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,transform .15s}
 .addpost .plus{font-size:44px;line-height:1;font-weight:700}
 .addpost:hover,.addpost:focus-visible{background:#fff;transform:translateY(-2px)}
+/* 설치 도우미 */
+.setup-body{background:var(--cream)}
+.setup{max-width:760px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:18px}
+.setup-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.setup-logo{height:56px;width:auto}
+.setup-head h1{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:30px;margin:4px 0 0}
+.setup-head p{margin:0;max-width:600px}
+.setup-step h2{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:22px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.setup-no{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:var(--yellow);border:2px solid var(--ink);font-size:18px}
+.setup-step ol{margin:0 0 12px;padding-left:22px;line-height:1.75}
+.setup-step textarea,.setup-step input{width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Consolas,monospace;border:2px solid var(--ink);border-radius:10px;padding:10px;background:#fff}
+.setup-step input{font:15px 'Noto Sans KR',sans-serif}
+.setup-email{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:6px 0}
+.setup-rules{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.setup-copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.setup-copy code{flex:1;min-width:0;word-break:break-all;background:#fff;border:2px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.ok-msg{color:var(--green);font-weight:700}
+.err-msg{color:var(--red);font-weight:700}
+.setup-foot{text-align:center}
+.land-links{display:flex;flex-direction:column;gap:6px;margin:0}
+.conn-line a{color:inherit}

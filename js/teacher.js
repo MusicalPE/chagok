@@ -4,7 +4,7 @@ import {
   inHours, nextOpen, remainText, hhmmToMin, minToHHMM, hoursOf, tintFor, bgUrl, BG_PRESETS, PERMS, permName,
   SCOPE_ITEMS, fmtSize, fmtDur, resizeImage, toDate
 } from './util.js';
-import { S, DB, ctx, keep, cleanup, mergeSettings, baseUrl, logout, mockQ } from './app.js';
+import { S, DB, ctx, keep, cleanup, mergeSettings, baseUrl, logout, mockQ, connQ } from './app.js';
 import { wallHtml, bindWall, openPostForm, openViewer, recomputeBoard, createPost, emptyHtml, deletePost } from './components.js';
 
 const T = { rooms: [], boards: [], posts: [], media: [], comments: [], parents: [], threads: [], notices: [], sudas: [] };
@@ -417,7 +417,7 @@ const VIEWS = {
           <label class="check"><input type="checkbox" name="wk" id="hW"> 주말에도 예약 발송만</label><label class="check"><input type="checkbox" name="vac" id="hV"> 방학 중 (채팅 닫고 쪽지만)</label><button class="btn primary">저장</button></form>` : ''}
         <section class="card stack"><h2 class="h">저장 공간 (이 방)</h2><div class="meter"><div id="stBar"></div></div><span class="muted small" id="stTxt"></span></section>
         <button class="btn" id="out2">로그아웃</button></aside></div>`;
-    const link = baseUrl() + '?r=' + encodeURIComponent(ctx.roomId) + mockQ();
+    const link = baseUrl() + '?r=' + encodeURIComponent(ctx.roomId) + mockQ() + connQ();
     if (isClass) {
       $('#pQR', el).innerHTML = qrSvg(link, 200);
       $('#copyLink', el).onclick = async () => { try { await navigator.clipboard.writeText(link); toast('주소를 복사했어요'); } catch (e) { prompt('주소를 복사해 주세요', link); } };
@@ -619,7 +619,7 @@ function qrModal(type, item) {
   const m = $('.modal:last-of-type') || document.querySelector('.modal');
   const root = [...document.querySelectorAll('.modal')].pop();
   let key = null; let exp = null; let members = [];
-  const link = () => `${baseUrl()}?r=${encodeURIComponent(ctx.roomId)}&${type === 'board' ? 'b' : 's'}=${encodeURIComponent(id)}&k=${key}${mockQ()}`;
+  const link = () => `${baseUrl()}?r=${encodeURIComponent(ctx.roomId)}&${type === 'board' ? 'b' : 's'}=${encodeURIComponent(id)}&k=${key}${mockQ()}${connQ()}`;
   const draw = () => {
     const valid = key && exp && exp > new Date();
     $('#qrBox', root).innerHTML = valid ? qrSvg(link(), 250) + `<a class="small qrlink" href="${esc(link())}" target="_blank" rel="noopener">학생 주소 열어 보기</a>` : '<div class="qrclosed">닫혀 있어요<br><span class="small">열어 둘 시간을 고르면 열려요</span></div>';
