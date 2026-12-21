@@ -13,6 +13,18 @@ const vkeep = (f) => { viewUnsubs.push(f); return f; };
 const myName = () => '선생님';
 const boardName = (id) => T.boards.find((b) => b.id === id)?.title || '';
 const TABS = [['boards', '수업 보드'], ['suda', '오늘의 수다'], ['timeline', '타임라인'], ['album', '사진첩'], ['notice', '알림장'], ['chat', '쪽지·채팅'], ['settings', '설정']];
+// 휴대폰 아래 메뉴줄에 쓰는 짧은 이름과 선 그림
+const SHORT = { boards: '보드', suda: '수다', timeline: '타임라인', album: '사진첩', notice: '알림장', chat: '쪽지', settings: '설정' };
+const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  boards: ico('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>'),
+  suda: ico('<path d="M4 5h16v11H9l-5 4z"/>'),
+  timeline: ico('<path d="M7 4v16M7 7h10M7 12h7M7 17h11"/>'),
+  album: ico('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),
+  notice: ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>'),
+  chat: ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>'),
+  settings: ico('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>')
+};
 
 export async function startTeacher() {
   document.body.className = 'teacher-body';
@@ -30,10 +42,8 @@ export async function startTeacher() {
   $('#app').innerHTML = `<header class="topbar"><div class="wrap topin">
       <a href="#/boards" class="brand"><img src="img/logo-wide.png" alt="차곡!"></a>
       <label class="roomsel"><span class="sr">방 고르기</span><select id="roomSel">${rooms.map((r) => `<option value="${esc(r.id)}" ${r.id === ctx.roomId ? 'selected' : ''}>${r.kind === 'event' ? '[발표] ' : ''}${esc(r.name)}</option>`).join('')}<option value="__new">＋ 새 방 만들기…</option></select></label>
-      <nav class="tabs" id="tabs">${tabs.map(([k, n]) => `<a href="#/${k}" data-tab="${k}">${n}${k === 'settings' ? '<span class="dotn" id="pendDot" hidden></span>' : ''}${k === 'chat' ? '<span class="dotn" id="chatDot" hidden></span>' : ''}</a>`).join('')}</nav>
-      <button class="btn sm ghost" id="outBtn">나가기</button></div></header>
+      <nav class="tabs" id="tabs">${tabs.map(([k, n]) => `<a href="#/${k}" data-tab="${k}">${ICON[k]}<span class="tab-full">${n}</span><span class="tab-short">${SHORT[k]}</span>${k === 'settings' ? '<span class="dotn" id="pendDot" hidden></span>' : ''}${k === 'chat' ? '<span class="dotn" id="chatDot" hidden></span>' : ''}</a>`).join('')}</nav></div></header>
     <main id="view" class="wrap"></main>`;
-  $('#outBtn').onclick = logout;
   $('#roomSel').onchange = (e) => {
     const v = e.target.value;
     if (v === '__new') { e.target.value = ctx.roomId; return newRoomForm(); }
