@@ -82,6 +82,7 @@ textarea{resize:vertical}
 .tabs a{padding:7px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500;border:2px solid transparent;display:inline-flex;align-items:center}
 .tabs a.on{background:var(--yellow);border-color:var(--ink);font-weight:700}
 .tabs a svg,.tabs .tab-short{display:none}
+.topset{display:none}
 #view{padding-top:26px;padding-bottom:60px}
 .pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .pagehead p{margin:6px 0 0}
@@ -282,8 +283,13 @@ textarea{resize:vertical}
 
 @media (max-width:760px){
   .wrap{padding:0 14px}
-  .topbar{padding-top:calc(14px + env(safe-area-inset-top))}
-  .topin{row-gap:12px;column-gap:14px;padding-bottom:2px}
+  .topbar{padding-top:env(safe-area-inset-top)}
+  .topin{min-height:0;padding-top:12px;padding-bottom:12px;column-gap:12px;flex-wrap:nowrap}
+  .tabs a[data-tab="settings"]{display:none}
+  .topset{display:inline-flex;align-items:center;gap:5px;margin-left:auto;flex-shrink:0;position:relative;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+  .topset svg{width:18px;height:18px}
+  .topset.on{background:var(--yellow)}
+  .topset .dotn{position:absolute;top:-8px;right:-8px;margin:0;min-width:18px;height:18px;font-size:11px}
   .pbar{padding-top:calc(18px + env(safe-area-inset-top))}
   .sbar{padding-top:calc(14px + env(safe-area-inset-top))}
   h1.h{font-size:25px}
@@ -295,7 +301,7 @@ textarea{resize:vertical}
   .tabs .dotn{position:absolute;top:0;right:calc(50% - 22px);margin:0;min-width:16px;height:16px;font-size:10px;padding:0 4px}
   .teacher-body #view{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   .teacher-body #toast{bottom:calc(90px + env(safe-area-inset-bottom))}
-  .roomsel{min-width:0;flex:1 1 0;max-width:260px}
+  .roomsel{min-width:0;flex:0 1 190px}
   .roomsel select{width:100%;max-width:none}
   .brand img{height:34px}
   .tabs a{white-space:nowrap}

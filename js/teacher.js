@@ -42,7 +42,8 @@ export async function startTeacher() {
   $('#app').innerHTML = `<header class="topbar"><div class="wrap topin">
       <a href="#/boards" class="brand"><img src="img/logo-wide.png" alt="차곡!"></a>
       <label class="roomsel"><span class="sr">방 고르기</span><select id="roomSel">${rooms.map((r) => `<option value="${esc(r.id)}" ${r.id === ctx.roomId ? 'selected' : ''}>${r.kind === 'event' ? '[발표] ' : ''}${esc(r.name)}</option>`).join('')}<option value="__new">＋ 새 방 만들기…</option></select></label>
-      <nav class="tabs" id="tabs">${tabs.map(([k, n]) => `<a href="#/${k}" data-tab="${k}">${ICON[k]}<span class="tab-full">${n}</span><span class="tab-short">${SHORT[k]}</span>${k === 'settings' ? '<span class="dotn" id="pendDot" hidden></span>' : ''}${k === 'chat' ? '<span class="dotn" id="chatDot" hidden></span>' : ''}</a>`).join('')}</nav></div></header>
+      <nav class="tabs" id="tabs">${tabs.map(([k, n]) => `<a href="#/${k}" data-tab="${k}">${ICON[k]}<span class="tab-full">${n}</span><span class="tab-short">${SHORT[k]}</span>${k === 'settings' ? '<span class="dotn" id="pendDot" hidden></span>' : ''}${k === 'chat' ? '<span class="dotn" id="chatDot" hidden></span>' : ''}</a>`).join('')}</nav>
+      <a href="#/settings" class="topset" id="topSet" data-top="settings">${ICON.settings}<span>설정</span><span class="dotn" id="pendDot2" hidden></span></a></div></header>
     <main id="view" class="wrap"></main>`;
   $('#roomSel').onchange = (e) => {
     const v = e.target.value;
@@ -71,6 +72,7 @@ function headerUpdate() {
   const s = ctx.settings;
   const pend = T.parents.filter((p) => p.status === 'pending').length;
   const pd = $('#pendDot'); if (pd) { pd.hidden = !pend; pd.textContent = pend; }
+  const pd2 = $('#pendDot2'); if (pd2) { pd2.hidden = !pend; pd2.textContent = pend; }
   const now = new Date();
   const unread = T.threads.filter((t) => t.lastFrom === 'parent' && t.lastAt && t.lastAt <= now && (!t.lastReadT || t.lastAt > t.lastReadT)).length;
   const cd = $('#chatDot'); if (cd) { cd.hidden = !unread; cd.textContent = unread; }
@@ -83,6 +85,7 @@ function route() {
   const fn = (!blocked && VIEWS[name]) || VIEWS.boards;
   const tab = name === 'board' ? 'boards' : name;
   $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  const ts = $('#topSet'); if (ts) ts.classList.toggle('on', tab === 'settings');
   const old = $('#view'); if (!old) return; const el = old.cloneNode(false); old.replaceWith(el);
   view = fn(el, id ? decodeURIComponent(id) : '') || null;
   view?.update?.();
