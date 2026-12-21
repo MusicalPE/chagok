@@ -185,7 +185,8 @@ const VIEWS = {
   // ---------------- 오늘의 수다 ----------------
   suda(el, id) {
     let answers = []; let likes = []; let curId = '';
-    el.innerHTML = `<div class="split"><div class="main" id="sMain"></div>
+    el.innerHTML = `<div class="pagehead"><div><h1 class="h sd-title"><span class="sd-su">수</span>업<span class="sd-da">다</span>이어리</h1><p class="muted">오늘의 수다 — 수업이 끝나면 아이들이 한 줄씩 생각을 남겨요.</p></div></div>
+      <div class="split"><div class="main" id="sMain"></div>
       <aside class="side stack"><form class="card stack" id="sNew"><h2 class="h">새 수다 질문 열기</h2>
         <label class="fld"><span>질문</span><textarea id="sQ" name="q" rows="2" maxlength="200" required placeholder="오늘 수업에서 가장 기억에 남는 순간은?"></textarea></label>
         <div class="chips" id="sBank">${['오늘 수업을 한 단어로 말하면?', '내 몸이 가장 잘 움직인 순간은?', '다음 시간에 꼭 해 보고 싶은 것은?', '오늘 고마웠던 친구와 그 까닭은?', '오늘 새로 알게 된 것 한 가지는?'].map((q) => `<button type="button" class="chip sm" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -213,7 +214,7 @@ const VIEWS = {
       bsel.innerHTML = '<option value="">연결 안 함</option>' + T.boards.map((b) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join(''); bsel.value = bv;
       $('#sPast', el).innerHTML = list.map((x) => `<a class="card pastq ${x.id === sid ? 'sel' : ''}" href="#/suda/${encodeURIComponent(x.id)}"><span class="muted small">${fmtShort(x.date)}${x.open ? ' · 열림' : ''}</span><span class="b">${esc(x.question)}</span></a>`).join('') || '<p class="muted small">아직 없어요</p>';
       const main = $('#sMain', el);
-      if (!s) { main.innerHTML = emptyHtml('img/empty-board.png', '아직 열린 수다가 없어요', '오른쪽에서 질문을 열면\n학생들이 QR로 들어와 생각을 남겨요.'); return; }
+      if (!s) { main.innerHTML = emptyHtml('img/empty-board.png', '아직 열린 수다가 없어요', '새 수다 질문을 열면\n학생들이 QR로 들어와 생각을 남겨요.'); return; }
       const roster = ctx.settings.roster || [];
       const answeredNos = new Set(answers.map((a) => a.no));
       const missing = roster.filter((r) => !answeredNos.has(r.no)).map((r) => r.no);

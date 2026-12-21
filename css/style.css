@@ -348,3 +348,6 @@ textarea{resize:vertical}
 .bigcount{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:6px 0 2px;color:var(--green)}
 .bigcount b{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:52px;line-height:1}
 .bigcount span{font-weight:700;font-size:16px;color:var(--ink)}
+.sd-su{color:var(--green)}
+.sd-da{background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 2px}
+.sd-title .sd-su{background:linear-gradient(transparent 55%,#CFE3D5 55%);padding:0 2px}
