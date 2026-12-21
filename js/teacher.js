@@ -498,7 +498,8 @@ const VIEWS = {
         (pend.map((p) => `<div class="pendrow"><span class="grow"><b>${esc(p.childNo)}번 ${esc(p.childName)} ${esc(p.relation)}</b>${rosterCheck(p)}<br><span class="muted small">${esc(p.email)} · ${fmtWhen(p.createdAt)}</span></span><button class="btn sm" data-rej="${esc(p.id)}">거절</button><button class="btn sm primary" data-appr="${esc(p.id)}">승인</button></div>`).join('') || '<p class="muted small">새 신청이 없어요</p>');
       const ok = T.parents.filter((p) => p.status === 'approved').sort((a, b) => a.childNo - b.childNo);
       const rej = T.parents.filter((p) => p.status === 'rejected');
-      $('#secParents', el).innerHTML = `<div class="row between"><h2 class="h">가입한 학부모 <span class="green">${ok.length}</span></h2><span class="muted small">내보내면 다시 신청해야 볼 수 있어요</span></div>
+      $('#secParents', el).innerHTML = `<div><h2 class="h">가입한 학부모</h2><span class="muted small">내보내면 다시 신청해야 볼 수 있어요</span></div>
+        <div class="bigcount"><b>${ok.length}</b><span>가정</span></div>
         <div class="plist">${ok.map((p) => `<div class="prow"><span><b>${esc(p.childNo)}번 ${esc(p.childName)}</b> ${esc(p.relation)}<br><span class="muted small">${esc(p.email)}</span></span><button class="link-btn danger" data-kick="${esc(p.id)}">내보내기</button></div>`).join('') || '<p class="muted small">아직 없어요</p>'}</div>
         ${rej.length ? `<details><summary class="muted small">거절한 신청 ${rej.length}</summary>${rej.map((p) => `<div class="prow"><span>${esc(p.childNo)}번 ${esc(p.childName)} ${esc(p.relation)} · ${esc(p.email)}</span><span><button class="link-btn" data-appr="${esc(p.id)}">승인</button> <button class="link-btn danger" data-kick="${esc(p.id)}">지우기</button></span></div>`).join('')}</details>` : ''}`;
     };
