@@ -319,3 +319,7 @@ textarea{resize:vertical}
 .setup-foot{text-align:center}
 .land-links{display:flex;flex-direction:column;gap:6px;margin:0}
 .conn-line a{color:inherit}
+.land-links{align-items:center;gap:14px;margin-top:6px}
+.setup-cta{flex-direction:column;gap:0;min-height:60px;padding:8px 26px;line-height:1.3;box-shadow:0 3px 0 var(--ink)}
+.setup-cta span{font-size:13px;font-weight:500}
+.setup-cta b{font-size:17px}
