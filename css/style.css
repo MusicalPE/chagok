@@ -281,8 +281,16 @@ textarea{resize:vertical}
 
 @media (max-width:760px){
   .wrap{padding:0 14px}
+  .topbar{padding-top:calc(14px + env(safe-area-inset-top))}
+  .topin{row-gap:12px;column-gap:14px;padding-bottom:2px}
+  .pbar{padding-top:calc(18px + env(safe-area-inset-top))}
+  .sbar{padding-top:calc(14px + env(safe-area-inset-top))}
   h1.h{font-size:25px}
-  .tabs{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .tabs{order:3;flex:1 1 100%;width:100%;overflow-x:auto;flex-wrap:nowrap;margin:0 -4px}
+  #outBtn{order:2;flex-shrink:0}
+  .roomsel{min-width:0;flex:1 1 0;max-width:240px}
+  .roomsel select{width:100%;max-width:none}
+  .brand img{height:34px}
   .tabs a{white-space:nowrap}
   .tl{padding-left:0}.tldate{position:static;flex-direction:row;gap:8px;text-align:left;width:auto;margin-bottom:6px}
   .bgpick{grid-template-columns:1fr}
