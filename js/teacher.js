@@ -110,7 +110,7 @@ const VIEWS = {
   // ---------------- 수업 보드 목록 ----------------
   boards(el) {
     let filter = '전체';
-    el.innerHTML = `<div class="pagehead"><div><h1 class="h">수업 보드</h1><p class="muted">수업마다 보드를 하나씩 만들고, 그 안에 날짜별로 사진·영상·글이 쌓여요.</p></div><div class="stats" id="stats"></div></div>
+    el.innerHTML = `<div class="pagehead"><div><h1 class="h">수업 보드</h1><p class="muted">수업마다 날짜별로 기록이 쌓여요.</p></div><div class="stats" id="stats"></div></div>
       <div class="chips" id="subj"></div><div class="bgrid" id="grid"></div>`;
     el.addEventListener('click', (e) => {
       const c = e.target.closest('[data-subj]'); if (c) { filter = c.dataset.subj; this_update(); }
@@ -185,7 +185,7 @@ const VIEWS = {
   // ---------------- 오늘의 수다 ----------------
   suda(el, id) {
     let answers = []; let likes = []; let curId = '';
-    el.innerHTML = `<div class="pagehead"><div><h1 class="h sd-title"><span class="sd-su">수</span>업<span class="sd-da">다</span>이어리</h1><p class="muted">오늘의 수다 — 수업이 끝나면 아이들이 한 줄씩 생각을 남겨요.</p></div></div>
+    el.innerHTML = `<div class="pagehead"><div><h1 class="h sd-title"><span class="sd-su">수</span>업<span class="sd-da">다</span>이어리</h1><p class="muted">수업 뒤 아이들이 한 줄씩 생각을 남겨요.</p></div></div>
       <div class="split"><div class="main" id="sMain"></div>
       <aside class="side stack"><form class="card stack" id="sNew"><h2 class="h">새 수다 질문 열기</h2>
         <label class="fld"><span>질문</span><textarea id="sQ" name="q" rows="2" maxlength="200" required placeholder="오늘 수업에서 가장 기억에 남는 순간은?"></textarea></label>
@@ -245,7 +245,7 @@ const VIEWS = {
   // ---------------- 타임라인 ----------------
   timeline(el) {
     let month = '';
-    el.innerHTML = `<div class="pagehead"><div><h1 class="h">타임라인</h1><p class="muted">모든 수업을 날짜순으로 한 줄에. 한 해가 어떻게 흘러갔는지 한눈에 봐요.</p></div><div class="chips" id="tlM"></div></div><div class="tl" id="tl"></div>`;
+    el.innerHTML = `<div class="pagehead"><div><h1 class="h">타임라인</h1><p class="muted">한 해의 수업을 날짜순으로 봐요.</p></div><div class="chips" id="tlM"></div></div><div class="tl" id="tl"></div>`;
     el.addEventListener('click', (e) => { const c = e.target.closest('[data-m]'); if (c) { month = c.dataset.m; up(); } });
     const up = () => {
       const months = [...new Set(T.posts.map((p) => monthKey(p.date)))].sort().reverse();
@@ -365,7 +365,7 @@ const VIEWS = {
   // ---------------- 쪽지·채팅 ----------------
   chat(el, puid) {
     let tab = 'chat'; let msgs = []; let watching = '';
-    el.innerHTML = `<div class="hoursbar" id="hb"></div><div class="split chat"><aside class="side card flat" id="cList"></aside><section class="main card flat convo" id="cMain"></section></div>`;
+    el.innerHTML = `<div class="pagehead"><div><h1 class="h">쪽지·채팅</h1><p class="muted">소통 시간 밖에는 예약으로 보내져요.</p></div></div><div class="hoursbar" id="hb"></div><div class="split chat"><aside class="side card flat" id="cList"></aside><section class="main card flat convo" id="cMain"></section></div>`;
     const appr = () => T.parents.filter((p) => p.status === 'approved').sort((a, b) => a.childNo - b.childNo);
     const thread = (id) => T.threads.find((t) => t.id === id);
     const up = () => {
@@ -517,7 +517,7 @@ function rosterCheck(p) {
 // ---------- 사진첩 (학부모 화면도 같이 씀) ----------
 export function albumView(el, getMedia, { boardsList, download, showVideo = true }) {
   let bf = ''; let tf = 'all';
-  el.innerHTML = `<div class="pagehead"><div><h1 class="h">사진첩</h1><p class="muted">모든 보드의 사진과 영상만 모아서 보여 줘요. 누르면 크게 볼 수 있어요.</p></div></div>
+  el.innerHTML = `<div class="pagehead"><div><h1 class="h">사진첩</h1><p class="muted">모든 수업의 사진·영상을 모아 봐요.</p></div></div>
     <div class="chips" id="aB"></div><div class="chips" id="aT"></div><div id="aG"></div>`;
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-bf]'); if (b) { bf = b.dataset.bf; up(); return; }
