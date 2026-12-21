@@ -382,7 +382,7 @@ const VIEWS = {
       $('#multiNote', el).onclick = () => multiNote(appr());
       const p = appr().find((x) => x.id === puid);
       const main = $('#cMain', el);
-      if (!p) { main.innerHTML = '<p class="muted pad">왼쪽에서 학부모를 골라 주세요.</p>'; return; }
+      if (!p) { main.innerHTML = '<p class="muted pad">학부모를 골라 주세요.</p>'; return; }
       if (watching !== puid) {
         watching = puid; viewUnsubs.forEach((f) => f()); viewUnsubs = [];
         vkeep(DB.watch(`threads/${puid}/msgs`, {}, (r) => { msgs = r; up(); }));

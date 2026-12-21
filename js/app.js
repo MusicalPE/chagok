@@ -62,7 +62,7 @@ function landing(note = '') {
     <p class="muted small">선생님과 학부모님은 구글 계정으로 들어와요.<br>학생은 선생님이 보여 주는 QR을 찍어서 들어와요.</p>
     ${!S.mock && !localStorage.getItem('chagok-parent-room') ? `<p class="land-links"><a class="link-btn" id="demoBtn" href="${baseUrl()}?mock=1&as=teacher">처음 오셨나요? 체험판 둘러보기</a>${CONN ? '' : `<a class="btn yellow setup-cta" id="setupLink" href="${baseUrl()}?setup=1"><span>다른 반 선생님이신가요?</span><b>우리 반 차곡! 만들기</b></a>`}</p>` : ''}`}
     ${CONN && !S.mock ? `<p class="muted small conn-line">연결된 반: ${esc(window.CHAGOK_CONFIG.firebase.projectId)} · <a href="#" id="disconnect">연결 끊기</a></p>` : ''}
-    <p class="credit">차곡! 1.2.1 · 만든 사람 음악적체육인</p>
+    <p class="credit">차곡! 1.2.2 · 만든 사람 음악적체육인</p>
     ${S.mock ? `<p class="mockbar">시험 모드 · <a href="?mock=1&as=teacher">선생님</a> · <a href="?mock=1&r=demo-room&b=b-bean&k=demo-key">학생</a> · <a href="?mock=1&as=parent1&r=demo-room">학부모</a> · <a href="#" id="mockReset">시험 자료 처음으로</a></p>` : ''}
   </main>`;
   const dc = $('#disconnect'); if (dc) dc.onclick = (e) => { e.preventDefault(); if (confirm('이 기기에서 이 반 연결을 끊을까요? 기록은 지워지지 않아요.')) disconnect(); };
